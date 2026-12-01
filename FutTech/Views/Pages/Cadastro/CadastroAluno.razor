@@ -1,4 +1,5 @@
 ﻿@page "/alunos/cadastro"
+@page "/alunos/cadastro/{Id:int}"
 @rendermode InteractiveServer
 
 @using FutTech.DAO
@@ -15,7 +16,7 @@
     <div>
         <h2 class="fw-bold mb-1">Cadastro de Aluno</h2>
         <p class="text-muted">
-            Cadastre um novo aluno na escolinha.
+            @(Id.HasValue ? "Atualize os dados do aluno." : "Cadastre um novo aluno na escolinha.")
         </p>
     </div>
 
@@ -121,7 +122,7 @@
                     class="btn btn-primary">
 
                 <i class="bi bi-check-lg"></i>
-                Cadastrar
+                @(Id.HasValue ? "Salvar Alterações" : "Cadastrar")
 
             </button>
 
@@ -141,6 +142,9 @@
 
 @code {
 
+    [Parameter]
+    public int? Id { get; set; }
+
     private Aluno aluno = new()
     {
         Ativo = true
@@ -151,11 +155,28 @@
     protected override void OnInitialized()
     {
         Turmas = TurmasDAO.Listar();
+
+        if (Id.HasValue)
+        {
+            var alunoEncontrado = AlunosDAO.ObterPorId(Id.Value);
+
+            if (alunoEncontrado is not null)
+            {
+                aluno = alunoEncontrado;
+            }
+        }
     }
 
     private void Salvar()
     {
-        AlunosDAO.Inserir(aluno);
+        if (Id.HasValue)
+        {
+            AlunosDAO.Atualizar(aluno);
+        }
+        else
+        {
+            AlunosDAO.Inserir(aluno);
+        }
 
         NavigationManager.NavigateTo("/alunos");
     }

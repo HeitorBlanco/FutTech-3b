@@ -57,13 +57,19 @@
 
                 <td>
 
-                    <button type="button"
-                            class="btn btn-danger btn-sm"
-                            @onclick="() => Excluir(treinador.Id)">
+                    <div class="d-flex gap-2">
+                        <button type="button"
+                                class="btn btn-warning btn-sm"
+                                @onclick="() => Editar(treinador.Id)">
+                            Editar
+                        </button>
 
-                        Excluir
-
-                    </button>
+                        <button type="button"
+                                class="btn btn-danger btn-sm"
+                                @onclick="() => Excluir(treinador.Id)">
+                            Excluir
+                        </button>
+                    </div>
 
                 </td>
 
@@ -86,6 +92,11 @@
     private void NovoCadastro()
     {
         NavigationManager.NavigateTo("/treinadores/cadastro");
+    }
+
+    private void Editar(int id)
+    {
+        NavigationManager.NavigateTo($"/treinadores/cadastro/{id}");
     }
 
     private void Excluir(int id)

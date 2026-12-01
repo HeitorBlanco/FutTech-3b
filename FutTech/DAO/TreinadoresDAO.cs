@@ -78,6 +78,50 @@ public class TreinadoresDAO
         comando.ExecuteNonQuery();
     }
 
+    public Treinador? ObterPorId(int id)
+    {
+        using var comando = _conexao.CreateCommand(
+            @"SELECT id_trei, nome_trei, cargo_trei, ativo_trei
+              FROM Treinador
+              WHERE id_trei = @id;"
+        );
+
+        comando.Parameters.AddWithValue("@id", id);
+
+        using var leitor = (MySqlDataReader)comando.ExecuteReader();
+
+        if (!leitor.Read())
+        {
+            return null;
+        }
+
+        return new Treinador
+        {
+            Id = leitor.GetInt32("id_trei"),
+            Nome = leitor.GetString("nome_trei"),
+            Cargo = leitor.GetString("cargo_trei"),
+            Ativo = leitor.GetBoolean("ativo_trei")
+        };
+    }
+
+    public void Atualizar(Treinador treinador)
+    {
+        using var comando = _conexao.CreateCommand(
+            @"UPDATE Treinador
+              SET nome_trei = @nome,
+                  cargo_trei = @cargo,
+                  ativo_trei = @ativo
+              WHERE id_trei = @id;"
+        );
+
+        comando.Parameters.AddWithValue("@nome", treinador.Nome);
+        comando.Parameters.AddWithValue("@cargo", treinador.Cargo);
+        comando.Parameters.AddWithValue("@ativo", treinador.Ativo);
+        comando.Parameters.AddWithValue("@id", treinador.Id);
+
+        comando.ExecuteNonQuery();
+    }
+
     public void Excluir(int id)
     {
         using var comando = _conexao.CreateCommand(

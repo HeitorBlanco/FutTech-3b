@@ -36,6 +36,7 @@
                 <th>Data de Nascimento</th>
                 <th>Turma</th>
                 <th>Ativo</th>
+                <th>Ações</th>
             </tr>
         </thead>
 
@@ -61,6 +62,22 @@
                     <td>
                         @(aluno.Ativo ? "Sim" : "Não")
                     </td>
+
+                    <td>
+                        <div class="d-flex gap-2">
+                            <button type="button"
+                                    class="btn btn-warning btn-sm"
+                                    @onclick="() => Editar(aluno.Id)">
+                                Editar
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-danger btn-sm"
+                                    @onclick="() => Excluir(aluno.Id)">
+                                Excluir
+                            </button>
+                        </div>
+                    </td>
                 </tr>
             }
 
@@ -76,6 +93,17 @@
 
     protected override void OnInitialized()
     {
+        Aluno = AlunosDAO.Listar();
+    }
+
+    private void Editar(int id)
+    {
+        NavigationManager.NavigateTo($"/alunos/cadastro/{id}");
+    }
+
+    private void Excluir(int id)
+    {
+        AlunosDAO.Excluir(id);
         Aluno = AlunosDAO.Listar();
     }
 }

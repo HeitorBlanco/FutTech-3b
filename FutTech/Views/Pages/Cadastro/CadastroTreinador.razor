@@ -1,4 +1,5 @@
 ﻿@page "/treinadores/cadastro"
+@page "/treinadores/cadastro/{Id:int}"
 
 @using FutTech.DAO
 @using FutTech.Models
@@ -6,7 +7,7 @@
 @inject TreinadoresDAO TreinadoresDAO
 @inject NavigationManager NavigationManager
 
-<h1>Novo Treinador</h1>
+<h1>@(Id.HasValue ? "Editar Treinador" : "Novo Treinador")</h1>
 
 <div class="card">
     <div class="card-body">
@@ -39,7 +40,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary">
-                Cadastrar
+                @(Id.HasValue ? "Salvar Alterações" : "Cadastrar")
             </button>
 
             <button type="button"
@@ -57,11 +58,34 @@
 
 @code {
 
+    [Parameter]
+    public int? Id { get; set; }
+
     private FutTech.Models.Treinador novoTreinador = new();
+
+    protected override void OnInitialized()
+    {
+        if (Id.HasValue)
+        {
+            var treinadorEncontrado = TreinadoresDAO.ObterPorId(Id.Value);
+
+            if (treinadorEncontrado is not null)
+            {
+                novoTreinador = treinadorEncontrado;
+            }
+        }
+    }
 
     private void Cadastrar()
     {
-        TreinadoresDAO.Inserir(novoTreinador);
+        if (Id.HasValue)
+        {
+            TreinadoresDAO.Atualizar(novoTreinador);
+        }
+        else
+        {
+            TreinadoresDAO.Inserir(novoTreinador);
+        }
 
         NavigationManager.NavigateTo("/treinadores");
     }

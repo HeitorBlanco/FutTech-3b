@@ -66,6 +66,55 @@ public class AlunoDAO
         comando.ExecuteNonQuery();
     }
 
+    public Aluno? ObterPorId(int id)
+    {
+        using var comando = _conexao.CreateCommand(
+            "SELECT * FROM Aluno WHERE id_alu = @id;"
+        );
+
+        comando.Parameters.AddWithValue("@id", id);
+
+        using var leitor = (MySqlDataReader)comando.ExecuteReader();
+
+        return leitor.Read() ? MapearAluno(leitor) : null;
+    }
+
+    public void Atualizar(Aluno aluno)
+    {
+        using var comando = _conexao.CreateCommand(@"
+            UPDATE Aluno
+            SET nome_alu = @nome,
+                responsavel_alu = @responsavel,
+                data_nascimento_alu = @dataNascimento,
+                id_tur_fk = @turmaId,
+                ativo_alu = @ativo
+            WHERE id_alu = @id;
+        ");
+
+        comando.Parameters.AddWithValue("@nome", aluno.Nome);
+        comando.Parameters.AddWithValue("@responsavel", aluno.Responsavel);
+        comando.Parameters.AddWithValue(
+            "@dataNascimento",
+            aluno.DataNascimento!.Value.ToDateTime(TimeOnly.MinValue)
+        );
+        comando.Parameters.AddWithValue("@turmaId", aluno.TurmaId);
+        comando.Parameters.AddWithValue("@ativo", aluno.Ativo);
+        comando.Parameters.AddWithValue("@id", aluno.Id);
+
+        comando.ExecuteNonQuery();
+    }
+
+    public void Excluir(int id)
+    {
+        using var comando = _conexao.CreateCommand(
+            "DELETE FROM Aluno WHERE id_alu = @id;"
+        );
+
+        comando.Parameters.AddWithValue("@id", id);
+
+        comando.ExecuteNonQuery();
+    }
+
     private static Aluno MapearAluno(MySqlDataReader leitor)
     {
         return new Aluno
