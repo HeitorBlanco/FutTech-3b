@@ -1,184 +1,155 @@
 ﻿@page "/turma/cadastro"
+@page "/turma/editar/{Id:int}"
 @rendermode InteractiveServer
 
 @using FutTech.DAO
 @using FutTech.Models
 
-@inject TurmaDAO TurmasDAO
-@inject TreinadoresDAO TreinadoresDAO
+@inject TurmaDAO dao
 @inject NavigationManager NavigationManager
 
-<PageTitle>Cadastro de Turmas - FutTech</PageTitle>
+<PageTitle>@Titulo - FutTech</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-
     <div>
-        <h2 class="fw-bold mb-1">Cadastro de Turma</h2>
-
-        <p class="text-muted">
-            Cadastre uma nova turma na escolinha.
-        </p>
+        <h2 class="fw-bold mb-1">@Titulo</h2>
     </div>
-
 </div>
 
-<div class="custom-table-card p-4">
+@if (Id.HasValue && !turmaEncontrada)
+{
+    <div class="alert alert-warning" role="alert">
+        Turma não encontrada.
+        <a href="/turma" class="alert-link">
+            Voltar para a lista
+        </a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
 
-    <EditForm Model="turma" OnValidSubmit="Salvar">
+        <EditForm Model="turma" OnValidSubmit="Salvar">
 
-        <DataAnnotationsValidator />
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
 
-        <ValidationSummary class="alert alert-danger" />
+            <div class="row">
 
-        <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nome</label>
+                    <InputText @bind-Value="turma.Nome"
+                               class="form-control" />
+                </div>
 
-            <div class="col-md-6 mb-3">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Categoria</label>
+                    <InputText @bind-Value="turma.Categoria"
+                               class="form-control" />
+                </div>
 
-                <label class="form-label">
-                    Nome
-                </label>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Dias de Treino</label>
+                    <InputText @bind-Value="turma.DiasDeTreino"
+                               class="form-control" />
+                </div>
 
-                <InputText class="form-control"
-                           @bind-Value="turma.Nome"
-                           placeholder="Nome da turma" />
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Horário</label>
+                    <InputText @bind-Value="horario"
+                               type="time"
+                               class="form-control" />
+                </div>
 
-                <ValidationMessage For="() => turma.Nome" />
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Treinador</label>
+                    <InputNumber @bind-Value="turma.TreinadorId"
+                                 class="form-control" />
+                </div>
 
-            </div>
-
-            <div class="col-md-6 mb-3">
-
-                <label class="form-label">
-                    Categoria
-                </label>
-
-                <InputText class="form-control"
-                           @bind-Value="turma.Categoria"
-                           placeholder="Ex.: Sub-10, Sub-12, Sub-15" />
-
-                <ValidationMessage For="() => turma.Categoria" />
-
-            </div>
-
-            <div class="col-md-6 mb-3">
-
-                <label class="form-label">
-                    Dias de treino
-                </label>
-
-                <InputText class="form-control"
-                           @bind-Value="turma.DiasDeTreino"
-                           placeholder="Ex.: Segunda e Quarta" />
-
-                <ValidationMessage For="() => turma.DiasDeTreino" />
-
-            </div>
-
-            <div class="col-md-6 mb-3">
-
-                <label class="form-label">
-                    Horário
-                </label>
-
-                <InputText type="time"
-                           class="form-control"
-                           @bind-Value="HorarioTexto" />
-
-            </div>
-
-            <div class="col-md-6 mb-3">
-
-                <label class="form-label">
-                    Treinador
-                </label>
-
-                <InputSelect class="form-select"
-                             @bind-Value="turma.TreinadorId">
-
-                    <option value="0">
-                        Selecione um treinador
-                    </option>
-
-                    @foreach (var treinador in Treinadores)
-                    {
-                        <option value="@treinador.Id">
-                            @treinador.Nome
-                        </option>
-                    }
-
-                </InputSelect>
-
-                <ValidationMessage For="() => turma.TreinadorId" />
-
-            </div>
-
-            <div class="col-md-6 mb-3">
-
-                <div class="form-check mt-4">
-
-                    <InputCheckbox class="form-check-input"
-                                   @bind-Value="turma.Ativa" />
-
-                    <label class="form-check-label">
-                        Turma ativa
-                    </label>
-
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Ativa</label>
+                    <InputCheckbox @bind-Value="turma.Ativa"
+                                   class="form-check-input" />
                 </div>
 
             </div>
 
-        </div>
+            <div class="d-flex gap-2 mt-3">
 
-        <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i>
+                    @(Id.HasValue ? "Atualizar" : "Cadastrar")
+                </button>
 
-            <button type="submit"
-                    class="btn btn-primary">
+                <button type="button"
+                        class="btn btn-secondary"
+                        @onclick="Voltar">
+                    Cancelar
+                </button>
 
-                <i class="bi bi-check-lg"></i>
-                Cadastrar
+            </div>
 
-            </button>
+        </EditForm>
 
-            <button type="button"
-                    class="btn btn-secondary"
-                    @onclick="Voltar">
-
-                Cancelar
-
-            </button>
-
-        </div>
-
-    </EditForm>
-
-</div>
+    </div>
+}
 
 @code {
+    private Turma turma = new();
+    private string horario = "";
+    private bool turmaEncontrada = true;
 
-    private Turma turma = new()
+    private string Titulo => Id.HasValue ? "Editar Turma" : "Cadastrar Turma";
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    protected override void OnParametersSet()
     {
-        Ativa = true
-    };
+        turmaEncontrada = true;
 
-    private List<global::FutTech.Models.Treinador> Treinadores = new();
+        if (Id.HasValue)
+        {
+            var turmaCarregada = dao.ObterPorId(Id.Value);
 
-    private string HorarioTexto = "";
-
-    protected override void OnInitialized()
-    {
-        Treinadores = TreinadoresDAO.Listar();
+            if (turmaCarregada != null)
+            {
+                turma = turmaCarregada;
+                horario = turma.Horario.ToString("HH:mm");
+            }
+            else
+            {
+                turmaEncontrada = false;
+            }
+        }
+        else
+        {
+            turma = new Turma();
+            horario = "";
+        }
     }
 
     private void Salvar()
     {
-        if (TimeOnly.TryParse(HorarioTexto, out var horario))
+        if (!TimeOnly.TryParse(horario, out var horarioConvertido))
         {
-            turma.Horario = horario;
-
-            TurmasDAO.Inserir(turma);
-
-            NavigationManager.NavigateTo("/turma");
+            return;
         }
+
+        turma.Horario = horarioConvertido;
+
+        if (Id.HasValue)
+        {
+            turma.Id = Id.Value;
+            dao.Atualizar(turma);
+        }
+        else
+        {
+            dao.Inserir(turma);
+        }
+
+        NavigationManager.NavigateTo("/turma");
     }
 
     private void Voltar()

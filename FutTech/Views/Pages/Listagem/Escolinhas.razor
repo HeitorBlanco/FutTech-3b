@@ -1,9 +1,11 @@
 ﻿@page "/escolinhas"
+@rendermode InteractiveServer
 
 @using FutTech.DAO
 @using FutTech.Models
 
 @inject EscolinhasDAO EscolinhaDAO
+@inject NavigationManager NavigationManager
 
 <h1>Escolinhas</h1>
 
@@ -14,6 +16,7 @@
             <th>Nome</th>
             <th>CNPJ</th>
             <th>Ativa</th>
+            <th>Ações</th>
         </tr>
     </thead>
 
@@ -25,6 +28,24 @@
                 <td>@escolinha.Nome</td>
                 <td>@escolinha.Cnpj</td>
                 <td>@(escolinha.Ativo ? "Sim" : "Não")</td>
+
+                <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+
+                        <a href="@($"/escolinhas/editar/{escolinha.Id}")"
+                               class="btn btn-light border text-primary"
+                               title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+
+                        <a href="@($"/escolinhas/excluir/{escolinha.Id}")"
+                               class="btn btn-light border text-danger"
+                               title="Excluir">
+                            <i class="bi bi-trash"></i>
+                        </a>
+
+                    </div>
+                </td>
             </tr>
         }
     </tbody>

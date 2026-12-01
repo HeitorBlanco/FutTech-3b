@@ -1,4 +1,5 @@
-﻿using FutTech.Configs;
+﻿
+using FutTech.Configs;
 using FutTech.Models;
 using MySql.Data.MySqlClient;
 
@@ -64,6 +65,30 @@ public class TurmaDAO
         comando.Parameters.AddWithValue("@id", turma.Id);
 
         comando.ExecuteNonQuery();
+    }
+
+    public Turma? ObterPorId(int id)
+    {
+        var comando = _conexao.CreateCommand(
+            "SELECT id_tur, nome_tur, categoria_tur, dias_de_treino_tur, horario_tur, ativa_tur, id_trei_fk FROM Turma WHERE id_tur = @id;"
+        );
+
+        comando.Parameters.AddWithValue("@id", id);
+
+        var leitor = (MySqlDataReader)comando.ExecuteReader();
+
+        if (leitor.Read())
+        {
+            var turma = Mapear(leitor);
+
+            leitor.Close();
+
+            return turma;
+        }
+
+        leitor.Close();
+
+        return null;
     }
 
     public void Excluir(int id)

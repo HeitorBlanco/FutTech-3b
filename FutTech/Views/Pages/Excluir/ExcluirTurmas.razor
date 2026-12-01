@@ -1,0 +1,114 @@
+﻿@page "/turma/excluir/{Id:int}"
+@rendermode InteractiveServer
+
+@using FutTech.DAO
+@using FutTech.Models
+
+@inject TurmaDAO TurmasDAO
+@inject NavigationManager NavigationManager
+
+<PageTitle>Excluir Turma - FutTech</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-1">Excluir Turma</h2>
+</div>
+
+@if (!turmaEncontrada)
+{
+    <div class="alert alert-warning" role="alert">
+        Turma não encontrada.
+        <a href="/turma" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+
+        <div class="alert alert-danger" role="alert">
+            Tem certeza de que deseja excluir esta turma?
+            Esta ação não pode ser desfeita.
+        </div>
+
+        <dl class="row mb-4">
+
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@turma.Nome</dd>
+
+            <dt class="col-sm-3">Categoria</dt>
+            <dd class="col-sm-9">@turma.Categoria</dd>
+
+            <dt class="col-sm-3">Dias de Treino</dt>
+            <dd class="col-sm-9">@turma.DiasDeTreino</dd>
+
+            <dt class="col-sm-3">Horário</dt>
+            <dd class="col-sm-9">@turma.Horario.ToString("HH:mm")</dd>
+
+            <dt class="col-sm-3">Treinador</dt>
+            <dd class="col-sm-9">@turma.TreinadorId</dd>
+
+            <dt class="col-sm-3">Ativa</dt>
+            <dd class="col-sm-9">@(turma.Ativa ? "Sim" : "Não")</dd>
+
+        </dl>
+
+        @if (!string.IsNullOrEmpty(mensagemErro))
+        {
+            <div class="alert alert-danger mt-3">
+                Erro ao excluir: @mensagemErro
+            </div>
+        }
+
+        <div class="d-flex gap-2">
+
+            <button type="button"
+                    class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+                <i class="bi bi-trash"></i>
+                Excluir
+            </button>
+
+            <a href="/turma" class="btn btn-light border">
+                Cancelar
+            </a>
+
+        </div>
+
+    </div>
+}
+
+@code {
+    private Turma turma = new();
+    private bool turmaEncontrada = true;
+    private string mensagemErro = "";
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var turmaCarregada = TurmasDAO.ObterPorId(Id);
+
+        turmaEncontrada = turmaCarregada != null;
+
+        if (turmaCarregada != null)
+        {
+            turma = turmaCarregada;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        mensagemErro = "";
+
+        try
+        {
+            TurmasDAO.Excluir(Id);
+
+            NavigationManager.NavigateTo("/turma", true);
+        }
+        catch (Exception ex)
+        {
+            mensagemErro = ex.Message;
+        }
+    }
+}

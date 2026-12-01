@@ -1,0 +1,86 @@
+﻿@page "/escolinhas/excluir/{Id:int}"
+@rendermode InteractiveServer
+
+@using FutTech.DAO
+@using FutTech.Models
+
+@inject EscolinhasDAO EscolinhaDAO
+@inject NavigationManager NavigationManager
+
+<PageTitle>Excluir Escolinha</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Excluir Escolinha</h1>
+</div>
+
+@if (!escolinhaEncontrada)
+{
+    <div class="alert alert-warning" role="alert">
+        Escolinha não encontrada.
+        <a href="/escolinhas" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+
+        <div class="alert alert-danger" role="alert">
+            Tem certeza de que deseja excluir esta escolinha?
+            Esta ação não pode ser desfeita.
+        </div>
+
+        <dl class="row mb-4">
+
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@escolinha.Nome</dd>
+
+            <dt class="col-sm-3">CNPJ</dt>
+            <dd class="col-sm-9">@escolinha.Cnpj</dd>
+
+            <dt class="col-sm-3">Ativa</dt>
+            <dd class="col-sm-9">@(escolinha.Ativo ? "Sim" : "Não")</dd>
+
+        </dl>
+
+        <div class="d-flex gap-2">
+
+            <button type="button"
+                    class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+                <i class="bi bi-trash"></i> Excluir
+            </button>
+
+            <a href="/escolinhas" class="btn btn-light border">
+                Cancelar
+            </a>
+
+        </div>
+    </div>
+}
+
+@code {
+    private Escolinha escolinha = new();
+    private bool escolinhaEncontrada = true;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var escolinhaCarregada = EscolinhaDAO.ObterPorId(Id);
+
+        escolinhaEncontrada = escolinhaCarregada is not null;
+
+        if (escolinhaCarregada is not null)
+        {
+            escolinha = escolinhaCarregada;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        EscolinhaDAO.Excluir(Id);
+
+        NavigationManager.NavigateTo("/escolinhas");
+    }
+}
