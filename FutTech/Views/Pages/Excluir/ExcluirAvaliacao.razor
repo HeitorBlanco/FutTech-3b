@@ -1,0 +1,107 @@
+﻿@page "/avaliacoes/excluir/{Id:int}"
+@rendermode InteractiveServer
+
+@using FutTech.DAO
+@using FutTech.Models
+
+@inject AvaliacaoAlunoDAO AvaliacaoAlunoDAO
+@inject NavigationManager NavigationManager
+
+<PageTitle>Excluir Avaliação</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Excluir Avaliação</h1>
+</div>
+
+@if (!avaliacaoEncontrada)
+{
+    <div class="alert alert-warning" role="alert">
+        Avaliação não encontrada.
+        <a href="/avaliacoes" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+
+        <div class="alert alert-danger" role="alert">
+            Tem certeza de que deseja excluir esta avaliação?
+            Esta ação não pode ser desfeita.
+        </div>
+
+        <dl class="row mb-4">
+
+            <dt class="col-sm-3">Aluno</dt>
+            <dd class="col-sm-9">@avaliacao.AlunoId</dd>
+
+            <dt class="col-sm-3">Turma</dt>
+            <dd class="col-sm-9">@avaliacao.TurmaId</dd>
+
+            <dt class="col-sm-3">Treinador</dt>
+            <dd class="col-sm-9">@avaliacao.TreinadorId</dd>
+
+            <dt class="col-sm-3">Data</dt>
+            <dd class="col-sm-9">@avaliacao.Data</dd>
+
+            <dt class="col-sm-3">Nota Técnica</dt>
+            <dd class="col-sm-9">@avaliacao.NotaTecnica</dd>
+
+            <dt class="col-sm-3">Nota Física</dt>
+            <dd class="col-sm-9">@avaliacao.NotaFisica</dd>
+
+            <dt class="col-sm-3">Nota Tática</dt>
+            <dd class="col-sm-9">@avaliacao.NotaTatica</dd>
+
+            <dt class="col-sm-3">Nota Comportamental</dt>
+            <dd class="col-sm-9">@avaliacao.NotaComportamental</dd>
+
+            <dt class="col-sm-3">Observações</dt>
+            <dd class="col-sm-9">@avaliacao.Observacoes</dd>
+
+            <dt class="col-sm-3">Média</dt>
+            <dd class="col-sm-9">@avaliacao.Media.ToString("F2")</dd>
+
+        </dl>
+
+        <div class="d-flex gap-2">
+
+            <button type="button"
+                    class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+                <i class="bi bi-trash"></i> Excluir
+            </button>
+
+            <a href="/avaliacoes" class="btn btn-light border">
+                Cancelar
+            </a>
+
+        </div>
+    </div>
+}
+
+@code {
+    private AvaliacaoAluno avaliacao = new();
+    private bool avaliacaoEncontrada = true;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var avaliacaoCarregada = AvaliacaoAlunoDAO.ObterPorId(Id);
+
+        avaliacaoEncontrada = avaliacaoCarregada is not null;
+
+        if (avaliacaoCarregada is not null)
+        {
+            avaliacao = avaliacaoCarregada;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        AvaliacaoAlunoDAO.Excluir(Id);
+
+        NavigationManager.NavigateTo("/avaliacoes");
+    }
+}

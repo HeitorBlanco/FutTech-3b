@@ -32,6 +32,7 @@
             <th>Nota Comportamental</th>
             <th>Observações</th>
             <th>Média</th>
+            <th>Ações</th>
         </tr>
     </thead>
 
@@ -50,6 +51,24 @@
                 <td>@avaliacao.NotaComportamental</td>
                 <td>@avaliacao.Observacoes</td>
                 <td>@avaliacao.Media.ToString("F2")</td>
+
+                <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+
+                        <a href="@($"/avaliacoes/editar/{avaliacao.Id}")"
+                               class="btn btn-light border text-primary"
+                               title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+
+                        <a href="@($"/avaliacoes/excluir/{avaliacao.Id}")"
+                               class="btn btn-light border text-danger"
+                               title="Excluir">
+                            <i class="bi bi-trash"></i>
+                        </a>
+
+                    </div>
+                </td>
             </tr>
         }
     </tbody>

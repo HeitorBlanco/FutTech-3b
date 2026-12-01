@@ -1,4 +1,5 @@
-﻿using FutTech.Configs;
+﻿
+using FutTech.Configs;
 using FutTech.Models;
 using MySql.Data.MySqlClient;
 
@@ -49,6 +50,28 @@ public class AvaliacaoAlunoDAO
         };
     }
 
+    // READ — busca uma avaliação pelo ID
+    public AvaliacaoAluno? ObterPorId(int id)
+    {
+        using var con = _conexao.GetConnection();
+
+        string sql = "SELECT * FROM AvaliacaoAluno WHERE id_ava = @id;";
+
+        using var comando = con.CreateCommand();
+
+        comando.CommandText = sql;
+        comando.Parameters.AddWithValue("@id", id);
+
+        using var leitor = comando.ExecuteReader();
+
+        if (!leitor.Read())
+        {
+            return null;
+        }
+
+        return MapearAvaliacaoAluno((MySqlDataReader)leitor);
+    }
+
     // CREATE — cadastra uma nova avaliação de aluno
     public void Inserir(AvaliacaoAluno avaliacao)
     {
@@ -88,55 +111,16 @@ public class AvaliacaoAlunoDAO
 
             comando.CommandText = sql;
 
-            comando.Parameters.AddWithValue(
-                "@aluno",
-                avaliacao.AlunoId
-            );
-
-            comando.Parameters.AddWithValue(
-                "@turma",
-                avaliacao.TurmaId
-            );
-
-            comando.Parameters.AddWithValue(
-                "@treinador",
-                avaliacao.TreinadorId
-            );
-
-            comando.Parameters.AddWithValue(
-                "@data",
-                avaliacao.Data
-            );
-
-            comando.Parameters.AddWithValue(
-                "@notaTecnica",
-                avaliacao.NotaTecnica
-            );
-
-            comando.Parameters.AddWithValue(
-                "@notaFisica",
-                avaliacao.NotaFisica
-            );
-
-            comando.Parameters.AddWithValue(
-                "@notaTatica",
-                avaliacao.NotaTatica
-            );
-
-            comando.Parameters.AddWithValue(
-                "@notaComportamental",
-                avaliacao.NotaComportamental
-            );
-
-            comando.Parameters.AddWithValue(
-                "@observacoes",
-                avaliacao.Observacoes
-            );
-
-            comando.Parameters.AddWithValue(
-                "@media",
-                avaliacao.Media
-            );
+            comando.Parameters.AddWithValue("@aluno", avaliacao.AlunoId);
+            comando.Parameters.AddWithValue("@turma", avaliacao.TurmaId);
+            comando.Parameters.AddWithValue("@treinador", avaliacao.TreinadorId);
+            comando.Parameters.AddWithValue("@data", avaliacao.Data);
+            comando.Parameters.AddWithValue("@notaTecnica", avaliacao.NotaTecnica);
+            comando.Parameters.AddWithValue("@notaFisica", avaliacao.NotaFisica);
+            comando.Parameters.AddWithValue("@notaTatica", avaliacao.NotaTatica);
+            comando.Parameters.AddWithValue("@notaComportamental", avaliacao.NotaComportamental);
+            comando.Parameters.AddWithValue("@observacoes", avaliacao.Observacoes);
+            comando.Parameters.AddWithValue("@media", avaliacao.Media);
 
             comando.ExecuteNonQuery();
         }
@@ -144,5 +128,65 @@ public class AvaliacaoAlunoDAO
         {
             throw;
         }
+    }
+
+    // UPDATE — atualiza uma avaliação
+    public void Atualizar(AvaliacaoAluno avaliacao)
+    {
+        using var con = _conexao.GetConnection();
+
+        string sql = @"
+        UPDATE AvaliacaoAluno SET
+            id_alu_fk = @aluno,
+            id_tur_fk = @turma,
+            id_trei_fk = @treinador,
+            data_ava = @data,
+            nota_tecnica_ava = @notaTecnica,
+            nota_fisica_ava = @notaFisica,
+            nota_tatica_ava = @notaTatica,
+            nota_comportamental_ava = @notaComportamental,
+            observacoes_ava = @observacoes,
+            media_ava = @media
+        WHERE id_ava = @id;";
+
+        using var comando = con.CreateCommand();
+
+        comando.CommandText = sql;
+
+        avaliacao.Media = (
+            avaliacao.NotaTecnica +
+            avaliacao.NotaFisica +
+            avaliacao.NotaTatica +
+            avaliacao.NotaComportamental
+        ) / 4m;
+
+        comando.Parameters.AddWithValue("@aluno", avaliacao.AlunoId);
+        comando.Parameters.AddWithValue("@turma", avaliacao.TurmaId);
+        comando.Parameters.AddWithValue("@treinador", avaliacao.TreinadorId);
+        comando.Parameters.AddWithValue("@data", avaliacao.Data.ToDateTime(TimeOnly.MinValue));
+        comando.Parameters.AddWithValue("@notaTecnica", avaliacao.NotaTecnica);
+        comando.Parameters.AddWithValue("@notaFisica", avaliacao.NotaFisica);
+        comando.Parameters.AddWithValue("@notaTatica", avaliacao.NotaTatica);
+        comando.Parameters.AddWithValue("@notaComportamental", avaliacao.NotaComportamental);
+        comando.Parameters.AddWithValue("@observacoes", avaliacao.Observacoes);
+        comando.Parameters.AddWithValue("@media", avaliacao.Media);
+        comando.Parameters.AddWithValue("@id", avaliacao.Id);
+
+        comando.ExecuteNonQuery();
+    }
+
+    // DELETE — exclui uma avaliação
+    public void Excluir(int id)
+    {
+        using var con = _conexao.GetConnection();
+
+        string sql = "DELETE FROM AvaliacaoAluno WHERE id_ava = @id;";
+
+        using var comando = con.CreateCommand();
+
+        comando.CommandText = sql;
+        comando.Parameters.AddWithValue("@id", id);
+
+        comando.ExecuteNonQuery();
     }
 }
