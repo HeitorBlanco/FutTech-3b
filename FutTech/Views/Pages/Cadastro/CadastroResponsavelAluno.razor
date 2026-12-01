@@ -1,4 +1,5 @@
 ﻿@page "/responsavel-aluno/cadastro"
+@page "/responsavel-aluno/editar/{Id:int}"
 @rendermode InteractiveServer
 
 @using FutTech.DAO
@@ -9,135 +10,119 @@
 @inject AlunoDAO AlunosDAO
 @inject NavigationManager NavigationManager
 
-<PageTitle>Novo Responsável - FutTech</PageTitle>
+<PageTitle>@Titulo - FutTech</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-
     <div>
-        <h2 class="fw-bold mb-1">Cadastro de Responsável</h2>
+        <h2 class="fw-bold mb-1">@Titulo</h2>
         <p class="text-muted">
-            Cadastre um responsável para um aluno da escolinha.
+            Cadastre ou altere os dados de um responsável.
         </p>
     </div>
-
 </div>
 
-<div class="custom-table-card p-4">
+@if (Id.HasValue && !responsavelEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Responsável não encontrado.
+        <a href="/responsavel-aluno" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
 
-    <EditForm Model="responsavel" OnValidSubmit="Salvar">
+        <EditForm Model="responsavel" OnValidSubmit="Salvar">
 
-        <DataAnnotationsValidator />
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
 
-        <ValidationSummary class="alert alert-danger" />
+            <div class="row">
 
-        <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Usuário</label>
 
-            <div class="col-md-6 mb-3">
+                    <InputSelect class="form-select"
+                                 @bind-Value="responsavel.UsuarioId">
 
-                <label class="form-label">
-                    Usuário
-                </label>
+                        <option value="0">Selecione um usuário</option>
 
-                <InputSelect class="form-select"
-                             @bind-Value="responsavel.UsuarioId">
+                        @foreach (var usuario in Usuarios)
+                        {
+                            <option value="@usuario.Id">
+                                @usuario.Nome
+                            </option>
+                        }
 
-                    <option value="0">
-                        Selecione um usuário
-                    </option>
+                    </InputSelect>
 
-                    @foreach (var usuario in Usuarios)
-                    {
-                        <option value="@usuario.Id">
-                            @usuario.Nome
-                        </option>
-                    }
+                    <ValidationMessage For="() => responsavel.UsuarioId" />
+                </div>
 
-                </InputSelect>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Aluno</label>
 
-                <ValidationMessage For="() => responsavel.UsuarioId" />
+                    <InputSelect class="form-select"
+                                 @bind-Value="responsavel.AlunoId">
 
-            </div>
+                        <option value="0">Selecione um aluno</option>
 
-            <div class="col-md-6 mb-3">
+                        @foreach (var aluno in Alunos)
+                        {
+                            <option value="@aluno.Id">
+                                @aluno.Nome
+                            </option>
+                        }
 
-                <label class="form-label">
-                    Aluno
-                </label>
+                    </InputSelect>
 
-                <InputSelect class="form-select"
-                             @bind-Value="responsavel.AlunoId">
+                    <ValidationMessage For="() => responsavel.AlunoId" />
+                </div>
 
-                    <option value="0">
-                        Selecione um aluno
-                    </option>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Parentesco</label>
 
-                    @foreach (var aluno in Alunos)
-                    {
-                        <option value="@aluno.Id">
-                            @aluno.Nome
-                        </option>
-                    }
+                    <InputText class="form-control"
+                               @bind-Value="responsavel.Parentesco"
+                               placeholder="Ex.: Pai, Mãe, Avó, Responsável" />
 
-                </InputSelect>
+                    <ValidationMessage For="() => responsavel.Parentesco" />
+                </div>
 
-                <ValidationMessage For="() => responsavel.AlunoId" />
+                <div class="col-md-6 mb-3">
+                    <div class="form-check mt-4">
 
-            </div>
+                        <InputCheckbox class="form-check-input"
+                                       @bind-Value="responsavel.Principal" />
 
-            <div class="col-md-6 mb-3">
+                        <label class="form-check-label">
+                            Responsável principal
+                        </label>
 
-                <label class="form-label">
-                    Parentesco
-                </label>
-
-                <InputText class="form-control"
-                           @bind-Value="responsavel.Parentesco"
-                           placeholder="Ex.: Pai, Mãe, Avó, Responsável" />
-
-                <ValidationMessage For="() => responsavel.Parentesco" />
-
-            </div>
-
-            <div class="col-md-6 mb-3">
-
-                <div class="form-check mt-4">
-
-                    <InputCheckbox class="form-check-input"
-                                   @bind-Value="responsavel.Principal" />
-
-                    <label class="form-check-label">
-                        Responsável principal
-                    </label>
-
+                    </div>
                 </div>
 
             </div>
 
-        </div>
+            <div class="d-flex gap-2 mt-3">
 
-        <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i>
+                    @(Id.HasValue ? "Atualizar" : "Cadastrar")
+                </button>
 
-            <button type="submit"
-                    class="btn btn-primary">
+                <button type="button"
+                        class="btn btn-secondary"
+                        @onclick="Voltar">
+                    Cancelar
+                </button>
 
-                <i class="bi bi-check-lg"></i>
-                Cadastrar
+            </div>
 
-            </button>
+        </EditForm>
 
-            <button type="button"
-                    class="btn btn-secondary"
-                    @onclick="Voltar">
-
-                Cancelar
-
-            </button>
-
-        </div>
-
-    </EditForm>
-
-</div>
+    </div>
+}
 
 @code {
 
@@ -150,16 +135,54 @@
 
     private List<Aluno> Alunos = new();
 
+    private bool responsavelEncontrado = true;
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    private string Titulo => Id.HasValue
+        ? "Editar Responsável"
+        : "Cadastro de Responsável";
+
     protected override void OnInitialized()
     {
         Usuarios = UsuariosDAO.Listar();
-
         Alunos = AlunosDAO.Listar();
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!Id.HasValue)
+        {
+            responsavel = new ResponsavelAluno
+            {
+                Principal = false
+            };
+
+            responsavelEncontrado = true;
+            return;
+        }
+
+        var responsavelCarregado = ResponsavelAlunoDAO.ObterPorId(Id.Value);
+
+        responsavelEncontrado = responsavelCarregado is not null;
+
+        if (responsavelCarregado is not null)
+        {
+            responsavel = responsavelCarregado;
+        }
     }
 
     private void Salvar()
     {
-        ResponsavelAlunoDAO.Inserir(responsavel);
+        if (Id.HasValue)
+        {
+            ResponsavelAlunoDAO.Atualizar(responsavel);
+        }
+        else
+        {
+            ResponsavelAlunoDAO.Inserir(responsavel);
+        }
 
         NavigationManager.NavigateTo("/responsavel-aluno");
     }

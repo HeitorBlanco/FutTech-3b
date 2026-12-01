@@ -1,0 +1,92 @@
+﻿@page "/responsavel-aluno/excluir/{Id:int}"
+@rendermode InteractiveServer
+
+@using FutTech.DAO
+@using FutTech.Models
+
+@inject ResponsavelAlunoDAO ResponsavelAlunoDAO
+@inject NavigationManager NavigationManager
+
+<PageTitle>Excluir Responsável</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Excluir Responsável</h1>
+</div>
+
+@if (!responsavelEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Responsável não encontrado.
+        <a href="/responsavel-aluno" class="alert-link">Voltar para a lista</a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+
+        <div class="alert alert-danger" role="alert">
+            Tem certeza de que deseja excluir este responsável?
+            Esta ação não pode ser desfeita.
+        </div>
+
+        <dl class="row mb-4">
+
+            <dt class="col-sm-3">Usuário</dt>
+            <dd class="col-sm-9">@responsavel.NomeUsuario</dd>
+
+            <dt class="col-sm-3">Aluno</dt>
+            <dd class="col-sm-9">@responsavel.NomeAluno</dd>
+
+            <dt class="col-sm-3">Parentesco</dt>
+            <dd class="col-sm-9">@responsavel.Parentesco</dd>
+
+            <dt class="col-sm-3">Responsável Principal</dt>
+            <dd class="col-sm-9">
+                @(responsavel.Principal ? "Sim" : "Não")
+            </dd>
+
+        </dl>
+
+        <div class="d-flex gap-2">
+
+            <button type="button"
+                    class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+                <i class="bi bi-trash"></i> Excluir
+            </button>
+
+            <a href="/responsavel-aluno" class="btn btn-light border">
+                Cancelar
+            </a>
+
+        </div>
+    </div>
+}
+
+@code {
+    private ResponsavelAluno responsavel = new();
+
+    private bool responsavelEncontrado = true;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var responsavelCarregado = ResponsavelAlunoDAO.ObterPorId(Id);
+
+        responsavelEncontrado = responsavelCarregado is not null;
+
+        if (responsavelCarregado is not null)
+        {
+            responsavel = responsavelCarregado;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        ResponsavelAlunoDAO.Excluir(Id);
+
+        NavigationManager.NavigateTo("/responsavel-aluno");
+    }
+}

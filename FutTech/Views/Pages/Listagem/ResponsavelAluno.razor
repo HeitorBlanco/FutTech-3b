@@ -35,6 +35,7 @@
                 <th>Aluno</th>
                 <th>Parentesco</th>
                 <th>Principal</th>
+                <th>Ações</th>
             </tr>
         </thead>
 
@@ -54,6 +55,25 @@
                     <td>
                         @(responsavel.Principal ? "Sim" : "Não")
                     </td>
+
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+
+                            <a href="@($"/responsavel-aluno/editar/{responsavel.Id}")"
+                                   class="btn btn-light border text-primary"
+                                   title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+
+                            <a href="@($"/responsavel-aluno/excluir/{responsavel.Id}")"
+                                   class="btn btn-light border text-danger"
+                                   title="Excluir">
+                                <i class="bi bi-trash"></i>
+                            </a>
+
+                        </div>
+                    </td>
+
                 </tr>
             }
 
@@ -71,4 +91,5 @@
     {
         Responsaveis = ResponsavelAlunoDAO.Listar();
     }
+
 }
