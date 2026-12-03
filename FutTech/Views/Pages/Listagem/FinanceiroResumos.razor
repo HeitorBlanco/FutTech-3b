@@ -25,6 +25,7 @@
             <th>Pendentes</th>
             <th>Total a Receber</th>
             <th>Total Pago</th>
+            <th>Ações</th>
         </tr>
     </thead>
 
@@ -36,6 +37,24 @@
                 <td>@financeiro.Pendentes</td>
                 <td>R$ @financeiro.TotalAReceber.ToString("F2")</td>
                 <td>R$ @financeiro.TotalPago.ToString("F2")</td>
+
+                <td>
+                    <div class="d-flex gap-2">
+
+                        <button class="btn btn-warning btn-sm"
+                                @onclick="() => Editar(financeiro.Id)">
+                            <i class="bi bi-pencil-square"></i>
+                            Editar
+                        </button>
+
+                        <button class="btn btn-danger btn-sm"
+                                @onclick="() => Excluir(financeiro.Id)">
+                            <i class="bi bi-trash"></i>
+                            Excluir
+                        </button>
+
+                    </div>
+                </td>
             </tr>
         }
     </tbody>
@@ -52,5 +71,15 @@
     private void NovoCadastro()
     {
         NavigationManager.NavigateTo("/resumofinanceiro/cadastro");
+    }
+
+    private void Editar(int id)
+    {
+        NavigationManager.NavigateTo($"/resumofinanceiro/editar/{id}");
+    }
+
+    private void Excluir(int id)
+    {
+        NavigationManager.NavigateTo($"/resumofinanceiro/excluir/{id}");
     }
 }

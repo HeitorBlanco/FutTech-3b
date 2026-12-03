@@ -1,0 +1,102 @@
+﻿@page "/resumofinanceiro/excluir/{Id:int}"
+@rendermode InteractiveServer
+
+@using FutTech.DAO
+@using FutTech.Models
+
+@inject FinanceiroResumosDAO FinanceiroResumosDAO
+@inject NavigationManager NavigationManager
+
+<PageTitle>Excluir Financeiro</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Excluir Financeiro</h1>
+</div>
+
+@if (!financeiroEncontrado)
+{
+    <div class="alert alert-warning" role="alert">
+        Registro financeiro não encontrado.
+        <a href="/resumofinanceiro" class="alert-link">
+            Voltar para a lista
+        </a>
+    </div>
+}
+else
+{
+    <div class="custom-table-card p-4">
+
+        <div class="alert alert-danger" role="alert">
+            Tem certeza de que deseja excluir este registro financeiro?
+            Esta ação não pode ser desfeita.
+        </div>
+
+        <dl class="row mb-4">
+
+            <dt class="col-sm-3">Recebido no mês atual</dt>
+            <dd class="col-sm-9">
+                @financeiro.RecebidoMesAtual.ToString("C")
+            </dd>
+
+            <dt class="col-sm-3">Pendentes</dt>
+            <dd class="col-sm-9">
+                @financeiro.Pendentes
+            </dd>
+
+            <dt class="col-sm-3">Total a receber</dt>
+            <dd class="col-sm-9">
+                @financeiro.TotalAReceber.ToString("C")
+            </dd>
+
+            <dt class="col-sm-3">Total pago</dt>
+            <dd class="col-sm-9">
+                @financeiro.TotalPago.ToString("C")
+            </dd>
+
+        </dl>
+
+        <div class="d-flex gap-2">
+
+            <button type="button"
+                    class="btn btn-danger"
+                    @onclick="ConfirmarExclusao">
+                <i class="bi bi-trash"></i>
+                Excluir
+            </button>
+
+            <a href="/resumofinanceiro"
+               class="btn btn-light border">
+                Cancelar
+            </a>
+
+        </div>
+    </div>
+}
+
+@code {
+    private FinanceiroResumo financeiro = new();
+
+    private bool financeiroEncontrado = true;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var financeiroCarregado = FinanceiroResumosDAO.ObterPorId(Id);
+
+        financeiroEncontrado = financeiroCarregado is not null;
+
+        if (financeiroCarregado is not null)
+        {
+            financeiro = financeiroCarregado;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        FinanceiroResumosDAO.Excluir(Id);
+
+        NavigationManager.NavigateTo("/resumofinanceiro");
+    }
+}
